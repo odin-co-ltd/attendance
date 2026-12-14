@@ -138,7 +138,7 @@ var CFG = {
   on: QS.get('on') || '06:00',
   parts: ['재단', '조립', '도장', '출고', '배송', '신당', '사무실'],
   offKinds: ['연차', '오전 반차', '오후 반차', '병가', '기타 휴무'],
-  places: { factory: '진접 공장', warehouse: '진접 창고', sindang: '신당 매장' }
+  places: { factory: '진접 공장', sindang: '신당 매장' }
 };
 var TK = 'att_token';
 var root = document.getElementById('root');
@@ -900,7 +900,7 @@ function aUsers() {
 function aLinks() {
   $('ac').innerHTML = '<div class="panel"><p class="err" id="aerr" role="alert"></p><div id="lbody"><p class="muted">불러오는 동안 기다려 주세요…</p></div></div>';
   call('adminLinks', getTok()).then(function (l) {
-    var items = [['진접 공장 태블릿', l.factory], ['진접 창고 태블릿', l.warehouse], ['신당 매장 태블릿', l.sindang], ['직원 폰 주소', l.app], ['관리자 화면', l.admin]];
+    var items = [['진접 공장 태블릿', l.factory], ['신당 매장 태블릿', l.sindang], ['직원 폰 주소', l.app], ['관리자 화면', l.admin]];
     $('lbody').innerHTML = items.map(function (it, i) {
       return '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"><label for="lk' + i + '">' + esc(it[0]) + '</label>' +
         '<div style="display:flex;gap:8px"><input id="lk' + i + '" readonly value="' + esc(it[1]) + '"><button class="btn" type="button" data-copy="' + i + '">복사</button></div></div>';
