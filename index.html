@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#111827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출퇴근">
+<title>세광·오딘 출퇴근</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';document.head.appendChild(s);"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer onerror="var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s);"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;color:#111827;font-family:'Noto Sans KR',sans-serif;font-size:16px}
+button,input,select{font-family:inherit;font-size:16px}
+.hidden{display:none !important}
+a{color:#1D4ED8}
+.st{font-size:17px;font-weight:700}.st .sl{color:#6B7280}.st .nx{color:#1D4ED8}
+.err{color:#B91C1C;font-weight:700;min-height:1.2em;margin:4px 0}
+.ok{color:#14532D;font-weight:700}
+.muted{color:#4B5563;font-size:14px;line-height:1.5}
+
+/* 폰 */
+.phone{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:#F4F5F7}
+.hd{background:#111827;color:#FFF;padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd h1{margin:2px 0 0;font-size:21px}
+.hs{font-size:13px;color:#D1D5DB}
+.pm{flex:1;padding:14px 16px 90px;display:flex;flex-direction:column;gap:12px}
+.card{background:#FFF;border:1px solid #E5E7EB;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card.hi{border:2px solid #1D4ED8}
+label{font-size:15px;font-weight:700}
+input,select{min-height:50px;border-radius:12px;border:2px solid #D1D5DB;padding:0 12px;background:#FFF;width:100%}
+.big{min-height:56px;border:0;border-radius:14px;background:#1D4ED8;color:#FFF;font-size:19px;font-weight:900;width:100%;cursor:pointer}
+.big:disabled{background:#9CA3AF}
+.sec{min-height:48px;border-radius:12px;border:2px solid #D1D5DB;background:#FFF;color:#111827;font-weight:700;padding:0 14px;cursor:pointer}
+.link{min-height:44px;border:0;background:none;color:#1D4ED8;font-weight:700;cursor:pointer}
+.out{min-height:40px;border:1px solid #4B5563;background:transparent;color:#FFF;border-radius:10px;padding:0 10px;font-size:14px;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#FFF;border-top:1px solid #E5E7EB;display:flex;justify-content:center}
+.nav div{max-width:480px;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.nav button,.nav a{border:0;background:none;font-size:15px;font-weight:500;color:#374151;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.nav .on{color:#1D4ED8;font-weight:900}
+.nav .adm{background:#111827;color:#FFF;font-weight:700;margin:8px 4px;border-radius:10px}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types button{min-height:76px;border-radius:14px;border:2px solid #D1D5DB;background:#FFF;font-weight:900;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.types button small{font-size:12px;font-weight:500;color:#4B5563}
+.types button.on{border-color:#1D4ED8;background:#1D4ED8;color:#FFF}
+.types button.on small{color:#DBEAFE}
+.types button:disabled{background:#F3F4F6;color:#6B7280;border-style:dashed}
+.done{background:#FFF;border:3px solid #16A34A;border-radius:18px;padding:22px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.done .t{font-size:30px;font-weight:900}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .wd{font-size:12px;color:#4B5563}
+.cal button{height:50px;border:2px solid transparent;border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;padding-top:3px;gap:2px;font-size:14px;cursor:pointer}
+.cal button.today{border-color:#1D4ED8;font-weight:900}
+.cal button.sel{background:#EFF6FF}
+.tag{font-size:10px;line-height:1;padding:3px 4px;border-radius:5px}
+.t-in{background:#E5E7EB;color:#374151}.t-ot{background:#DBEAFE;color:#1E40AF}.t-off{background:#FFEDD5;color:#9A3412}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{min-height:72px;border-radius:12px;border:1px solid #D1D5DB;background:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.days button.on{background:#1D4ED8;border-color:#1D4ED8;color:#FFF}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid #F0F1F3}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;background:#FFEDD5;color:#9A3412}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two button.on{border-color:#1D4ED8;background:#1D4ED8;color:#FFF}
+
+/* 태블릿 */
+.kiosk{width:100vw;height:100vh;display:flex;flex-direction:column;background:#F4F5F7;overflow:hidden;position:relative}
+.kh{height:88px;padding:0 40px;background:#111827;color:#FFF;display:flex;align-items:center;justify-content:space-between}
+.ksub{font-size:15px;color:#D1D5DB}.kplace{font-size:26px;font-weight:700}
+.kclock{display:flex;align-items:center;gap:20px;font-size:20px;color:#D1D5DB}.kt{font-size:48px;font-weight:900;color:#FFF}
+.km{flex:1;display:flex;gap:48px;padding:32px 40px;align-items:center;min-height:0}
+.qrbox{width:460px;flex-shrink:0;background:#FFF;border:1px solid #E5E7EB;border-radius:24px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:16px}
+#qr svg,#qr img{width:380px;height:380px;display:block}
+.cd{width:380px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:18px;font-weight:700}
+.bar{width:100%;height:10px;border-radius:5px;background:#E5E7EB;overflow:hidden}.bar div{height:100%;background:#1D4ED8;width:100%}
+.kinfo{flex:1;display:flex;flex-direction:column;gap:20px;min-width:0}
+.kinfo h1{margin:0;font-size:46px;font-weight:900;line-height:1.25}
+.kinfo ol{margin:0;padding-left:28px;font-size:21px;display:flex;flex-direction:column;gap:12px}
+.kinfo small{display:block;font-size:15px;color:#4B5563}
+.cctv{align-self:flex-start;padding:10px 18px;border-radius:12px;background:#FEF2F2;border:2px solid #B91C1C;color:#991B1B;font-size:18px;font-weight:700}
+.knote{margin:0;padding:14px 18px;border-radius:14px;background:#FFF;border:1px solid #E5E7EB;font-size:17px;color:#374151}
+.kf{height:72px;padding:0 40px;background:#FFF;border-top:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;font-size:19px;color:#4B5563}
+.kf .st{font-size:22px}
+.kerr{position:absolute;left:40px;bottom:80px;margin:0;color:#B91C1C;font-weight:700;font-size:18px}
+.night{position:absolute;inset:0;background:#05070D;color:#9CA3AF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;cursor:pointer}
+.night .nt{font-size:160px;font-weight:900;color:#D1D5DB;line-height:1}
+.night .nm{font-size:30px;font-weight:700;color:#D1D5DB}
+
+/* 관리자 */
+.adm-wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px}
+.adm-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.adm-top h1{margin:0;font-size:28px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.tabs button{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid #D1D5DB;background:#FFF;font-weight:700;cursor:pointer}
+.tabs button.on{background:#111827;border-color:#111827;color:#FFF}
+.panel{background:#FFF;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.bar2{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.bar2 > div{display:flex;flex-direction:column;gap:4px}
+.bar2 input,.bar2 select{min-height:44px;width:auto}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;background:#F4F5F7;padding:8px;border-bottom:2px solid #111827;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid #F0F1F3;vertical-align:middle}
+td input,td select{min-height:40px;width:auto;max-width:180px}
+.btn{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:#1D4ED8;color:#FFF;font-weight:700;cursor:pointer}
+.btn.g{background:#FFF;color:#111827;border:1px solid #D1D5DB}
+.btn.r{background:#FFF;color:#B91C1C;border:1px solid #FCA5A5}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.pick label{font-weight:500;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid #E5E7EB;border-radius:10px}
+.pick input{width:20px;min-height:20px}
+@media (max-width:900px){.km{flex-direction:column;gap:20px}.kinfo h1{font-size:32px}}
+
+#scanov{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.scanbox{position:relative;width:min(90vw,420px);aspect-ratio:1/1;overflow:hidden;border-radius:16px;background:#111}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;inset:12%;border:4px solid #FFF;border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+.smsg{color:#FFF;font-size:18px;font-weight:700;text-align:center;margin:0;line-height:1.5}
+.smsg small{color:#D1D5DB;font-weight:500;font-size:14px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* 세광·오딘 출퇴근 - 직원 폰 화면 · 관리자 화면 · 태블릿 화면 (깃허브 페이지 하나로 운영). 데이터는 구글 시트(앱스크립트)에 저장됩니다. */
+var API = 'https://script.google.com/macros/s/AKfycbxIlr7POAMD7jeiqrRIgYfAkUWBXZXe2WKefU3OiFCysRhisi3vZk0Uxl1LWrvm6JPj/exec';
+var QS = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return ''; } }; } })();
+var CFG = {
+  url: location.origin + location.pathname,
+  admin: location.origin + location.pathname + '?page=admin',
+  page: QS.get('page') || '',
+  t: QS.get('t') || '',
+  place: QS.get('place') || '',
+  key: QS.get('key') || '',
+  off: QS.get('off') || '22:00',
+  on: QS.get('on') || '06:00',
+  parts: ['재단', '조립', '도장', '출고', '배송', '신당', '사무실'],
+  offKinds: ['연차', '오전 반차', '오후 반차', '병가', '기타 휴무'],
+  places: { factory: '진접 공장', warehouse: '진접 창고', sindang: '신당 매장' }
+};
+var TK = 'att_token';
+var root = document.getElementById('root');
+
+/* ---------- 공통 ---------- */
+function getTok() { try { return localStorage.getItem(TK) || sessionStorage.getItem(TK) || ''; } catch (e) { return ''; } }
+function setTok(t, remember) {
+  try {
+    localStorage.removeItem(TK);
+    sessionStorage.removeItem(TK);
+    if (t) (remember === false ? sessionStorage : localStorage).setItem(TK, t);
+  } catch (e) {}
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  var g = ADM.gen;
+  var stale = function () { return ADM.gen !== g; };
+  return fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args })
+  }).catch(function () {
+    throw new Error('인터넷 연결을 확인해 주세요 (Check internet)');
+  }).then(function (r) {
+    return r.json().catch(function () { throw new Error('서버 응답이 이상합니다. 잠시 뒤 다시 해 주세요'); });
+  }).then(function (j) {
+    if (stale()) return new Promise(function () {});
+    if (!j || !j.ok) throw new Error((j && j.error) || '알 수 없는 오류');
+    return j.data;
+  }, function (e) {
+    if (stale()) return new Promise(function () {});
+    throw e;
+  });
+}
+function msg(e) { return String((e && e.message) || e).replace(/^(Exception|Error|ScriptError):\s*/, ''); }
+function isAuthErr(e) { return /다시 로그인/.test(msg(e)); }
+function status(done, next) {
+  return '<div class="st"><span>' + esc(done) + '</span><span class="sl"> / </span><span class="nx">' + esc(next) + '</span></div>';
+}
+function busy(btn, on) {
+  if (!btn) return;
+  if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = '잠시만요…'; btn.disabled = true; }
+  else { btn.innerHTML = btn.dataset.l || btn.innerHTML; btn.disabled = false; }
+}
+function loading(text) {
+  root.innerHTML = '<div class="phone"><main class="pm"><p class="muted" style="font-size:18px;text-align:center;margin-top:40px">' + esc(text || '불러오는 동안 기다려 주세요…') + '</p></main></div>';
+}
+function pad(n) { return ('0' + n).slice(-2); }
+function hm12(d) {
+  var h = d.getHours();
+  return '<span style="font-size:0.45em;font-weight:700;margin-right:10px;vertical-align:middle">' + (h < 12 ? '오전' : '오후') + '</span>' + ((h % 12) || 12) + ':' + pad(d.getMinutes());
+}
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function toMin(hhmm) { var a = String(hhmm).split(':'); return Number(a[0]) * 60 + Number(a[1]); }
+var WD = ['일', '월', '화', '수', '목', '금', '토'];
+function wdOf(date) { var a = date.split('-'); return WD[new Date(+a[0], +a[1] - 1, +a[2]).getDay()]; }
+function md(date) { var a = date.split('-'); return (+a[1]) + '/' + (+a[2]); }
+var TYPE_LABEL = { '출근': '출근', '연장시작': '연장 시작', '퇴근': '퇴근' };
+
+
+/* ---------- 로그인 ---------- */
+function renderLogin(title, onDone) {
+  root.innerHTML =
+    '<div class="phone"><header class="hd"><div><div class="hs">세광 · 오딘 근무</div><h1>' + esc(title) + '</h1></div></header>' +
+    '<main class="pm">' +
+    '<label for="lid">아이디 <span class="muted">ID</span></label><input id="lid" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+    '<label for="lpin">비밀번호 <span class="muted">Password</span></label><input id="lpin" type="password" autocomplete="current-password">' +
+    '<label style="display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer"><input type="checkbox" id="lremember" checked style="width:26px;min-height:26px;height:26px;margin:0">자동 로그인 <span class="muted">Stay signed in</span></label>' +
+    '<button class="big" id="lbtn" type="button">로그인 Log in</button>' +
+    '<p class="err" id="lerr" role="alert"></p>' +
+    '<p class="muted">아이디와 임시 비밀번호는 관리자에게 받으세요. Ask your manager for ID and password.</p>' +
+    '<p class="muted">자동 로그인을 켜 두면 이 폰에서 다시 로그인하지 않아도 됩니다. 여러 사람이 같이 쓰는 폰이면 끄세요.</p>' +
+    '</main></div>';
+  $('lbtn').onclick = function () {
+    var b = this;
+    busy(b, true);
+    var pinVal = $('lpin').value, remember = $('lremember').checked;
+    call('login', $('lid').value, pinVal).then(function (u) {
+      if (u.needNewPin) { renderFirstPin(u, pinVal, title, onDone, remember); return; }
+      setTok(u.token, remember);
+      onDone(u);
+    }).catch(function (e) { busy(b, false); $('lerr').textContent = msg(e); });
+  };
+  $('lpin').onkeydown = function (ev) { if (ev.key === 'Enter') $('lbtn').click(); };
+}
+
+function renderFirstPin(u, oldPin, title, onDone, remember) {
+  root.innerHTML =
+    '<div class="phone"><header class="hd"><div><div class="hs">세광 · 오딘 근무</div><h1>내 비밀번호 정하기</h1></div></header>' +
+    '<main class="pm">' +
+    '<div class="card hi"><b style="font-size:18px">' + esc(u.name) + '님, 처음 로그인입니다.</b>' +
+    '<span class="muted">임시 비밀번호 대신 앞으로 쓸 내 비밀번호를 정하세요. 영어·숫자·특수기호 4~20자 (한글·띄어쓰기 안 됨).<br>Set your own password (4-20 letters, numbers or symbols).</span></div>' +
+    '<label for="np1">새 비밀번호 <span class="muted">New password</span></label><input id="np1" type="password" autocomplete="new-password">' +
+    '<label for="np2">새 비밀번호 한 번 더 <span class="muted">Password again</span></label><input id="np2" type="password" autocomplete="new-password">' +
+    '<button class="big" id="npbtn" type="button">비밀번호 정하기 Save</button>' +
+    '<p class="err" id="nperr" role="alert"></p>' +
+    '<button class="link" id="npback" type="button">로그인으로 돌아가기</button>' +
+    '</main></div>';
+  $('npback').onclick = function () { renderLogin(title, onDone); };
+  $('npbtn').onclick = function () {
+    var b = this;
+    if ($('np1').value !== $('np2').value) { $('nperr').textContent = '비밀번호 두 개가 다릅니다'; return; }
+    busy(b, true);
+    call('firstPin', u.id, oldPin, $('np1').value).then(function (r) {
+      setTok(r.token, remember);
+      onDone(r);
+    }).catch(function (e) { busy(b, false); $('nperr').textContent = msg(e); });
+  };
+}
+
+/* ---------- 폰 화면 ---------- */
+function scan() {
+  if (!CFG.t) { app(); return; }
+  var tok = getTok();
+  if (!tok) { renderLogin('QR 찍기 · 로그인', function () { scan(); }); return; }
+  loading('QR을 확인하는 동안 기다려 주세요…');
+  call('scanInfo', tok, CFG.t).then(renderScan).catch(function (e) {
+    if (isAuthErr(e)) { setTok(''); scan(); return; }
+    root.innerHTML = '<div class="phone"><header class="hd"><div><div class="hs">세광 · 오딘 근무</div><h1>QR 찍기</h1></div></header>' +
+      '<main class="pm"><p class="err">' + esc(msg(e)) + '</p><a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + esc(CFG.url) + '">내 출퇴근 보기</a></main></div>';
+  });
+}
+
+function renderScan(info) {
+  var done = info.done || {};
+  var hour = new Date().getHours();
+  var sel = !done['출근'] ? '출근' : (info.ot && !done['연장시작'] && hour >= 16 ? '연장시작' : (!done['퇴근'] ? '퇴근' : ''));
+  function typeBtn(t, en) {
+    var d = done[t];
+    return '<button type="button" data-t="' + t + '"' + (d ? ' disabled' : '') + ' aria-pressed="' + (sel === t) + '" class="' + (sel === t ? 'on' : '') + '">' +
+      esc(TYPE_LABEL[t]) + '<small>' + (d ? esc(d) + ' 찍음' : esc(en)) + '</small></button>';
+  }
+  root.innerHTML =
+    '<div class="phone"><header class="hd"><div><div class="hs">' + esc(info.place) + ' · ' + esc(info.date) + '</div><h1>' + esc(info.user.name) + ' <span style="font-size:15px;color:#D1D5DB">' + esc(info.user.part) + '</span></h1></div></header>' +
+    '<main class="pm">' +
+    '<label>1. 무엇을 찍나요? <span class="muted">Choose</span></label>' +
+    '<div class="types" id="types">' + typeBtn('출근', 'Clock in') + typeBtn('연장시작', 'Overtime') + typeBtn('퇴근', 'Clock out') + '</div>' +
+    (info.ot ? '<p class="muted">오늘 연장 지정: ' + esc(info.ot.hours) + '시간' + (info.ot.start ? ' · ' + esc(info.ot.start) + ' 시작' : '') + '</p>' : '') +
+    '<button class="big" id="go" type="button">2. 기록하기 Save</button>' +
+    '<p class="err" id="perr" role="alert"></p>' +
+    '<p class="muted">출입구는 CCTV 촬영 구역입니다. 다른 사람 대신 찍으면 안 됩니다.</p>' +
+    '</main></div>';
+  $('types').onclick = function (ev) {
+    var b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    sel = b.getAttribute('data-t');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', x === b);
+    });
+  };
+  $('go').onclick = function () {
+    var b = this;
+    if (!sel) { $('perr').textContent = '출근 · 연장 시작 · 퇴근 중 하나를 고르세요'; return; }
+    $('perr').textContent = '';
+    busy(b, true);
+    call('punch', getTok(), CFG.t, sel).then(function (r) { renderPunched(r); })
+      .catch(function (e) { busy(b, false); $('perr').textContent = msg(e); });
+  };
+}
+
+function renderPunched(r) {
+  var label = TYPE_LABEL[r.type];
+  var body;
+  if (r.dup) {
+    body = '<div class="done" style="border-color:#F59E0B"><div class="t">이미 찍었습니다</div><p style="margin:0;font-size:18px">오늘 ' + esc(label) + '은 ' + esc(r.time) + '에 찍혀 있습니다.</p>' +
+      '<p class="muted" style="margin:0">잘못됐으면 관리자에게 말해 주세요.</p></div>';
+  } else {
+    var next = r.type === '출근' ? '퇴근 대기' : (r.type === '연장시작' ? '퇴근 대기' : '내일 출근 대기');
+    body = '<div class="done"><div class="t">' + esc(label) + ' ' + esc(r.time) + '</div>' + status(label + ' 완료', next) +
+      (r.autoEnd ? '<p style="margin:0;font-size:16px">퇴근을 안 찍으면 ' + esc(r.autoEnd) + '에 자동으로 끝납니다.</p>' : '') +
+      '<p class="ok" style="margin:0">QR 확인 완료 · 기록 저장 완료</p></div>';
+  }
+  root.innerHTML = '<div class="phone"><header class="hd"><div><div class="hs">세광 · 오딘 근무</div><h1>찍기 결과</h1></div></header>' +
+    '<main class="pm">' + body +
+    '<a class="big" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="' + esc(CFG.url) + '">내 출퇴근 보기</a></main></div>';
+}
+
+/* ---------- 폰: 직원 화면 ---------- */
+var APP = { d: null, tab: 'my', selDay: '', teamDay: -1 };
+
+function app() {
+  var tok = getTok();
+  if (!tok) { renderLogin('로그인', function () { app(); }); return; }
+  loading();
+  call('myInfo', tok).then(function (d) {
+    APP.d = d;
+    if (!APP.selDay) APP.selDay = d.date;
+    if (APP.teamDay < 0) APP.teamDay = Math.max(0, d.week.indexOf(d.date));
+    renderApp();
+  }).catch(function (e) {
+    if (isAuthErr(e)) { setTok(''); app(); return; }
+    root.innerHTML = '<div class="phone"><main class="pm"><p class="err">' + esc(msg(e)) + '</p><button class="big" type="button" onclick="app()">다시 불러오기</button></main></div>';
+  });
+}
+
+function renderApp() {
+  var d = APP.d, u = d.user;
+  var tabs = [['my', '내 출퇴근'], ['ot', '연장'], ['team', '동료 휴무'], ['qr', 'QR 찍기']];
+  var nav = tabs.map(function (t) {
+    return '<button type="button" data-tab="' + t[0] + '" class="' + (APP.tab === t[0] ? 'on' : '') + '"' + (APP.tab === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</button>';
+  }).join('') + (u.role === '관리자' ? '<a class="adm" href="' + esc(CFG.admin) + '">관리</a>' : '');
+  var body = APP.tab === 'ot' ? viewOT(d) : APP.tab === 'team' ? viewTeam(d) : APP.tab === 'qr' ? viewQR() : viewMy(d);
+  root.innerHTML =
+    '<div class="phone"><header class="hd"><div><div class="hs">세광 · 오딘 근무</div><h1>' + esc(u.name) + ' <span style="font-size:15px;color:#D1D5DB">' + esc(u.part) + '</span></h1></div>' +
+    '<button class="out" id="logout" type="button">로그아웃</button></header>' +
+    '<main class="pm">' + body + '</main>' +
+    '<nav class="nav" aria-label="아래 메뉴"><div>' + nav + '</div></nav></div>';
+  $('logout').onclick = function () { call('logout', getTok()).catch(function () {}); setTok(''); APP = { d: null, tab: 'my', selDay: '', teamDay: -1 }; app(); };
+  Array.prototype.forEach.call(root.querySelectorAll('[data-tab]'), function (b) {
+    b.onclick = function () { APP.tab = b.getAttribute('data-tab'); renderApp(); window.scrollTo(0, 0); };
+  });
+  bindApp();
+}
+
+function todayStatus(t) {
+  if (t['퇴근']) return status('퇴근 완료', '내일 출근 대기');
+  if (t['연장시작']) return status('연장 시작 완료', '퇴근 대기');
+  if (t['출근']) return status('출근 완료', '퇴근 대기');
+  return status('오늘 기록 없음', '출근 대기');
+}
+
+function viewMy(d) {
+  var t = d.days[d.date] || {};
+  var y = +d.month.slice(0, 4), m = +d.month.slice(5, 7);
+  var first = new Date(y, m - 1, 1).getDay(), last = new Date(y, m, 0).getDate();
+  var cells = '';
+  WD.forEach(function (w, i) { cells += '<span class="wd" style="' + (i === 0 ? 'color:#B91C1C' : '') + '">' + w + '</span>'; });
+  for (var i = 0; i < first; i++) cells += '<span></span>';
+  var inDays = 0;
+  for (var day = 1; day <= last; day++) {
+    var key = d.month + '-' + pad(day);
+    var rec = d.days[key] || {};
+    var tag = '';
+    if (d.offDays[key]) tag = '<span class="tag t-off">' + esc(d.offDays[key]) + '</span>';
+    else if (rec['연장시작']) tag = '<span class="tag t-ot">연장</span>';
+    else if (rec['출근']) tag = '<span class="tag t-in">출근</span>';
+    if (rec['출근']) inDays++;
+    var sun = new Date(y, m - 1, day).getDay() === 0;
+    cells += '<button type="button" data-day="' + key + '" class="' + (key === d.date ? 'today ' : '') + (key === APP.selDay ? 'sel' : '') + '"' +
+      ' aria-label="' + m + '월 ' + day + '일"><span style="' + (sun ? 'color:#B91C1C' : '') + '">' + day + '</span>' + tag + '</button>';
+  }
+  var otHours = d.ots.filter(function (o) { return o.date.slice(0, 7) === d.month && o.started; })
+    .reduce(function (s, o) { return s + o.hours; }, 0);
+  var sd = d.days[APP.selDay] || {};
+  var detail = [];
+  if (sd['출근']) detail.push('출근 ' + sd['출근']);
+  if (sd['연장시작']) detail.push('연장 시작 ' + sd['연장시작']);
+  if (sd['퇴근']) detail.push('퇴근 ' + sd['퇴근']);
+  if (d.offDays[APP.selDay]) detail.push(d.offDays[APP.selDay]);
+  return '<button class="big" type="button" data-scan="1" style="min-height:64px;font-size:21px">카메라로 QR 찍기 <span style="font-size:14px;font-weight:500">Scan QR</span></button>' +
+    '<section class="card"><span class="muted">오늘 · ' + esc(md(d.date)) + ' (' + wdOf(d.date) + ')</span>' +
+    '<div style="display:flex;gap:22px;font-size:19px"><span>출근 <b>' + esc(t['출근'] || '—') + '</b></span><span>퇴근 <b>' + esc(t['퇴근'] || '—') + '</b></span></div>' +
+    (t['연장시작'] ? '<div>연장 시작 <b>' + esc(t['연장시작']) + '</b></div>' : '') + todayStatus(t) + '</section>' +
+    '<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">' + y + '년 ' + m + '월</b><span class="muted">날짜를 누르면 그날 기록</span></div>' +
+    '<div class="cal" id="cal">' + cells + '</div>' +
+    '<div class="muted"><b>' + esc(md(APP.selDay)) + '</b> ' + (detail.length ? esc(detail.join(' · ')) : '기록 없음') + '</div></section>' +
+    '<section class="card"><span class="muted">이번 달</span><b style="font-size:19px">출근 ' + inDays + '일 · 연장 ' + otHours + '시간</b></section>' +
+    '<section class="card"><button class="sec" id="pinopen" type="button">비밀번호 바꾸기</button>' +
+    '<div id="pinbox" class="hidden" style="display:flex;flex-direction:column;gap:8px">' +
+    '<label for="p0">지금 비밀번호</label><input id="p0" type="password">' +
+    '<label for="p1">새 비밀번호 (영어·숫자·특수기호 4~20자, 관리자는 8자 이상)</label><input id="p1" type="password">' +
+    '<button class="big" id="psave" type="button">비밀번호 바꾸기</button><p class="err" id="pmsg" role="alert"></p></div></section>';
+}
+
+function viewOT(d) {
+  var week = d.ots.filter(function (o) { return d.week.indexOf(o.date) >= 0; });
+  var weekSum = week.reduce(function (s, o) { return s + o.hours; }, 0);
+  var list = d.ots.filter(function (o) { return o.date >= d.week[0]; });
+  var cards = list.length ? list.map(function (o) {
+    var isToday = o.date === d.date;
+    var canAnswer = o.date >= d.date && !o.started;
+    var st = o.started ? status('연장 시작 완료', '퇴근 대기') : (o.answer ? status('답 완료 (' + o.answer + ')', '연장 시작 대기') : status('연장 지정 완료', '내 답 대기'));
+    return '<section class="card' + (isToday ? ' hi' : '') + '"><span class="muted">' + esc(md(o.date)) + ' (' + wdOf(o.date) + ')' + (isToday ? ' 오늘' : '') + ' · 지정 ' + esc(o.by) + '</span>' +
+      '<div style="display:flex;align-items:baseline;gap:12px"><b style="font-size:34px">' + esc(o.hours) + '시간</b>' +
+      (o.start ? '<b style="font-size:19px">' + esc(o.start) + ' ~ ' + esc(o.end) + '</b>' : '') + '</div>' + st +
+      (canAnswer ? '<div class="two"><button class="sec' + (o.answer === '할 수 있음' ? ' on' : '') + '" type="button" data-ot="' + esc(o.id) + '" data-ans="할 수 있음">할 수 있어요</button>' +
+        '<button class="sec' + (o.answer === '어려움' ? ' on' : '') + '" type="button" data-ot="' + esc(o.id) + '" data-ans="어려움">오늘은 어려워요</button></div>' : '') +
+      '</section>';
+  }).join('') : '<section class="card"><b>이번 주 연장 지정이 없습니다.</b></section>';
+  return cards +
+    '<p class="muted" style="margin:0">출입구 태블릿에서 "연장 시작"을 찍고, 끝나면 "퇴근"을 찍으세요. 퇴근을 안 찍으면 지정된 시간에 자동으로 끝납니다. 인정은 지정된 시간까지입니다.</p>' +
+    '<section class="card"><span class="muted">이번 주 연장 지정 합계</span><b style="font-size:19px">' + weekSum + '시간 <span class="muted">/ 한도 12시간</span></b></section>';
+}
+
+function viewTeam(d) {
+  var btns = d.team.map(function (t, i) {
+    var n = t.people.length, sel = i === APP.teamDay;
+    return '<button type="button" data-tday="' + i + '" class="' + (sel ? 'on' : '') + '" aria-pressed="' + sel + '">' +
+      '<span style="font-size:12px">' + (t.date === d.date ? '오늘' : wdOf(t.date)) + '</span><b>' + (+t.date.slice(8)) + '</b>' +
+      '<span style="font-size:11px;font-weight:700">' + (n ? n + '명' : '없음') + '</span></button>';
+  }).join('');
+  var cur = d.team[APP.teamDay] || { date: d.date, people: [] };
+  var rows = cur.people.length ? cur.people.map(function (p) {
+    return '<div class="row"><b>' + esc(p.name) + '</b><span class="chip">' + esc(p.chip) + '</span></div>';
+  }).join('') : '<p class="muted" style="margin:6px 0">' + esc(d.user.part) + ' 파트는 쉬는 사람이 없습니다.</p>';
+  return '<section class="card hi" style="flex-direction:row;justify-content:space-between;align-items:center"><span>내 파트</span><b style="color:#1D4ED8">' + esc(d.user.part) + ' 파트만 보기</b></section>' +
+    '<div class="days" id="tdays">' + btns + '</div>' +
+    '<section class="card"><b style="font-size:17px">' + esc(md(cur.date)) + ' (' + wdOf(cur.date) + ')</b>' + rows + '</section>' +
+    '<p class="muted" style="margin:0">같은 파트에서 같이 일하는 사람만 보입니다. 쉬는 이유는 보이지 않습니다.</p>';
+}
+
+function viewQR() {
+  return '<button class="big" type="button" data-scan="1" style="min-height:72px;font-size:22px">카메라로 QR 찍기<br><span style="font-size:14px;font-weight:500">Scan QR</span></button>' +
+    '<section class="card hi"><b style="font-size:20px">QR 찍는 방법</b>' +
+    '<div style="font-size:18px;line-height:1.7">1. 출입구 태블릿 앞에 섭니다.<br>2. 위 파란 버튼을 누르고, 태블릿 QR을 네모 안에 비춥니다.<br>3. 출근 · 연장 시작 · 퇴근을 고르고 기록하기를 누릅니다.</div>' +
+    '<div class="muted">Tap the blue button, point at the tablet QR, choose and tap Save.</div></section>' +
+    '<p class="muted">처음 한 번은 "카메라 허용"을 눌러 주세요. 폰 기본 카메라로 찍어도 됩니다. QR은 1분마다 바뀝니다.</p>';
+}
+
+function bindApp() {
+  Array.prototype.forEach.call(root.querySelectorAll('[data-scan]'), function (b) { b.onclick = openScanner; });
+  var cal = $('cal');
+  if (cal) cal.onclick = function (ev) {
+    var b = ev.target.closest('[data-day]');
+    if (!b) return;
+    APP.selDay = b.getAttribute('data-day');
+    renderApp();
+  };
+  var po = $('pinopen');
+  if (po) po.onclick = function () { $('pinbox').classList.toggle('hidden'); };
+  var ps = $('psave');
+  if (ps) ps.onclick = function () {
+    var b = this;
+    busy(b, true);
+    call('changePin', getTok(), $('p0').value, $('p1').value).then(function () {
+      busy(b, false); $('pmsg').className = 'ok'; $('pmsg').textContent = '비밀번호 변경 완료';
+      $('p0').value = ''; $('p1').value = '';
+    }).catch(function (e) { busy(b, false); $('pmsg').className = 'err'; $('pmsg').textContent = msg(e); });
+  };
+  Array.prototype.forEach.call(root.querySelectorAll('[data-ot]'), function (b) {
+    b.onclick = function () {
+      busy(b, true);
+      call('answerOT', getTok(), b.getAttribute('data-ot'), b.getAttribute('data-ans')).then(function () { app(); })
+        .catch(function (e) { busy(b, false); alertBox(msg(e)); });
+    };
+  });
+  var td = $('tdays');
+  if (td) td.onclick = function (ev) {
+    var b = ev.target.closest('[data-tday]');
+    if (!b) return;
+    APP.teamDay = +b.getAttribute('data-tday');
+    renderApp();
+  };
+}
+function alertBox(text) {
+  var p = document.createElement('p');
+  p.className = 'err';
+  p.setAttribute('role', 'alert');
+  p.textContent = text;
+  var main = root.querySelector('main');
+  if (main) main.insertBefore(p, main.firstChild);
+}
+
+/* ---------- 태블릿 화면 ---------- */
+function kiosk() {
+  var place = CFG.places[CFG.place];
+  if (!place || !CFG.key) {
+    root.innerHTML = '<div class="phone"><main class="pm"><p class="err">태블릿 주소가 맞지 않습니다. 관리자 화면 → 태블릿 주소에서 복사해 쓰세요.</p></main></div>';
+    return;
+  }
+  root.innerHTML =
+    '<div class="kiosk">' +
+    '<header class="kh"><div><div class="ksub">세광가구 · (주)오딘</div><div class="kplace">' + esc(place) + ' 출입구</div></div>' +
+    '<div class="kclock"><span id="kdate"></span><span id="ktime" class="kt"></span></div></header>' +
+    '<main class="km"><div class="qrbox"><div id="qr" role="img" aria-label="1분마다 바뀌는 출퇴근 QR"></div>' +
+    '<div class="cd"><span id="cdt">QR 준비</span><div class="bar"><div id="bar"></div></div></div></div>' +
+    '<section class="kinfo"><div class="cctv">CCTV 촬영 구역 · 출퇴근 확인용</div>' +
+    '<h1>폰 카메라로<br>이 QR을 찍으세요</h1>' +
+    '<ol><li>휴대폰 기본 카메라를 켭니다<small>Open your phone camera</small></li>' +
+    '<li>이 QR을 비추고, 뜨는 주소를 누릅니다<small>Point at this QR and tap the link</small></li>' +
+    '<li>출근 · 연장 시작 · 퇴근을 고르고 기록하기를 누릅니다<small>Choose and tap Save</small></li></ol>' +
+    '<p class="knote">QR은 1분마다 바뀝니다. 캡처해서 남에게 보내도 곧 안 찍힙니다.</p></section></main>' +
+    '<footer class="kf"><div id="kst">' + status('QR 준비 완료', '폰 스캔 대기') + '</div><div id="kcount"></div></footer>' +
+    '<p class="kerr" id="kerr" role="alert"></p>' +
+    '<div class="night hidden" id="night"><div class="nt" id="ntime"></div><div class="nm">화면을 누르면 QR이 다시 나옵니다</div>' +
+    '<div>자동 꺼짐 ' + esc(CFG.off) + ' · 자동 켜짐 ' + esc(CFG.on) + '</div>' +
+    '<div class="st"><span style="color:#D1D5DB">절전 준비 완료</span><span class="sl"> / </span><span style="color:#60A5FA">' + esc(CFG.on) + ' 자동 켜짐 대기</span></div></div>' +
+    '</div>';
+
+  var left = 0, loadingNow = false, wakeUntil = 0;
+  function isNight() {
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+    var off = toMin(CFG.off), on = toMin(CFG.on);
+    return off > on ? (m >= off || m < on) : (m >= off && m < on);
+  }
+  function drawQR(text) {
+    if (typeof qrcode === 'undefined') { $('kerr').textContent = 'QR 그리는 도구를 못 불러왔습니다. 인터넷을 확인하세요'; return; }
+    var q = qrcode(0, 'M');
+    q.addData(text);
+    q.make();
+    $('qr').innerHTML = q.createSvgTag(8, 2);
+  }
+  function load() {
+    if (loadingNow) return;
+    loadingNow = true;
+    call('kioskData', CFG.place, CFG.key).then(function (r) {
+      loadingNow = false;
+      drawQR(r.qr);
+      left = r.left;
+      $('kerr').textContent = '';
+      $('kcount').textContent = '오늘 출근 ' + r.inCount + '명 · 퇴근 ' + r.outCount + '명 / 전체 ' + r.total + '명';
+    }).catch(function (e) {
+      loadingNow = false;
+      left = 10;
+      $('kerr').textContent = msg(e) + ' (10초 뒤 다시 시도)';
+    });
+  }
+  function tick() {
+    var d = new Date();
+    $('kdate').textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' (' + WD[d.getDay()] + ')';
+    $('ktime').innerHTML = hm12(d);
+    $('ntime').innerHTML = hm12(d);
+    var sleeping = isNight() && Date.now() > wakeUntil;
+    $('night').classList.toggle('hidden', !sleeping);
+    if (sleeping) return;
+    left -= 1;
+    if (left <= 0) { left = 60; load(); }
+    $('cdt').textContent = '다음 QR까지 ' + Math.max(left, 0) + '초';
+    $('bar').style.width = Math.max(0, Math.min(100, left / 60 * 100)) + '%';
+  }
+  $('night').onclick = function () { wakeUntil = Date.now() + 3 * 60 * 1000; left = 0; tick(); };
+  function keepAwake() {
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { keepAwake(); left = 0; } });
+  keepAwake();
+  load();
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ---------- 폰: QR 찍은 뒤 ---------- */
+
+/* ---------- 관리자 화면 ---------- */
+var ADM = { u: null, tab: 'today', users: null };
+
+function admin() {
+  var tok = getTok();
+  if (!tok) { renderLogin('관리자 로그인', function () { admin(); }); return; }
+  loading();
+  call('whoami', tok).then(function (u) {
+    if (!u) { setTok(''); admin(); return; }
+    if (u.role !== '관리자') {
+      root.innerHTML = '<div class="phone"><main class="pm"><p class="err">관리자만 볼 수 있는 화면입니다.</p><a href="' + esc(CFG.url) + '">내 출퇴근으로 가기</a></main></div>';
+      return;
+    }
+    ADM.u = u;
+    renderAdmin();
+  }).catch(function (e) { root.innerHTML = '<div class="phone"><main class="pm"><p class="err">' + esc(msg(e)) + '</p></main></div>'; });
+}
+
+function renderAdmin() {
+  ADM.gen = (ADM.gen || 0) + 1;
+  var tabs = [['today', '오늘 현황'], ['records', '기록 확인 · 수정'], ['ot', '연장 지정'], ['off', '휴무 입력'], ['users', '직원 계정'], ['links', '태블릿 주소']];
+  root.innerHTML = '<div class="adm-wrap"><div class="adm-top"><h1>출퇴근 관리</h1><div style="display:flex;gap:8px;align-items:center">' +
+    '<span class="muted">' + esc(ADM.u.name) + ' (관리자)</span><a class="btn g" style="display:flex;align-items:center;text-decoration:none" href="' + esc(CFG.url) + '">내 출퇴근</a>' +
+    '<button class="btn g" id="alogout" type="button">로그아웃</button></div></div>' +
+    '<div class="tabs" role="tablist">' + tabs.map(function (t) {
+      return '<button type="button" role="tab" data-atab="' + t[0] + '" aria-selected="' + (ADM.tab === t[0]) + '" class="' + (ADM.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
+    }).join('') + '</div><div id="ac"></div></div>';
+  $('alogout').onclick = function () { call('logout', getTok()).catch(function () {}); setTok(''); admin(); };
+  Array.prototype.forEach.call(root.querySelectorAll('[data-atab]'), function (b) {
+    b.onclick = function () { ADM.tab = b.getAttribute('data-atab'); renderAdmin(); };
+  });
+  ({ today: aToday, records: aRecords, ot: aOT, off: aOff, users: aUsers, links: aLinks })[ADM.tab]();
+}
+
+function aErr(e) {
+  if (isAuthErr(e)) { setTok(''); admin(); return; }
+  var el = $('aerr');
+  if (el) el.textContent = msg(e); else alertBox(msg(e));
+}
+function users() {
+  if (ADM.users) return Promise.resolve(ADM.users);
+  return call('adminUsers', getTok()).then(function (l) { ADM.users = l; return l; });
+}
+function userOptions(list) {
+  return list.filter(function (u) { return u.status === '승인' || u.status === '임시PIN'; }).map(function (u) {
+    return '<option value="' + esc(u.id) + '">' + esc(u.name) + ' · ' + esc(u.part) + '</option>';
+  }).join('');
+}
+function today() { return ymd(new Date()); }
+function mondayOf(d) { var x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); }
+
+function aToday() {
+  $('ac').innerHTML = '<div class="panel"><div class="bar2"><div><label for="tdate">날짜</label><input type="date" id="tdate" value="' + today() + '"></div>' +
+    '<button class="btn" id="tload" type="button">보기</button></div><p class="err" id="aerr" role="alert"></p><div id="tbody" class="tbl-wrap"></div></div>';
+  function load() {
+    $('tbody').innerHTML = '<p class="muted">불러오는 동안 기다려 주세요…</p>';
+    call('adminToday', getTok(), $('tdate').value).then(function (r) {
+      var cnt = { in: 0, out: 0, off: 0 };
+      var rows = r.list.map(function (x) {
+        if (x.in) cnt.in++; if (x.out) cnt.out++; if (x.off) cnt.off++;
+        var miss = !x.in && !x.off;
+        return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.part) + '</td><td' + (miss ? ' style="color:#B91C1C;font-weight:700"' : '') + '>' + esc(x.in || (x.off ? '' : '안 찍음')) + '</td>' +
+          '<td>' + esc(x.ot) + '</td><td>' + esc(x.out) + '</td><td>' + esc(x.otAssigned) + '</td><td>' + esc(x.off) + '</td></tr>';
+      }).join('');
+      $('tbody').innerHTML = '<p><b>출근 ' + cnt.in + '명 · 퇴근 ' + cnt.out + '명 · 휴무 ' + cnt.off + '명 / 전체 ' + r.list.length + '명</b></p>' +
+        '<table><thead><tr><th>이름</th><th>파트</th><th>출근</th><th>연장 시작</th><th>퇴근</th><th>연장 지정</th><th>휴무</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }).catch(aErr);
+  }
+  $('tload').onclick = load;
+  load();
+}
+
+function aRecords() {
+  $('ac').innerHTML = '<div class="panel"><div class="bar2"><div><label for="rf">부터</label><input type="date" id="rf" value="' + mondayOf(new Date()) + '"></div>' +
+    '<div><label for="rt">까지</label><input type="date" id="rt" value="' + today() + '"></div><button class="btn" id="rload" type="button">보기</button></div>' +
+    '<p class="err" id="aerr" role="alert"></p>' +
+    '<details><summary style="cursor:pointer;font-weight:700;min-height:40px">빠진 기록 넣기 (관리자가 직접 입력)</summary>' +
+    '<div class="bar2" style="margin-top:8px"><div><label for="nu">직원</label><select id="nu"></select></div>' +
+    '<div><label for="nd">날짜</label><input type="date" id="nd" value="' + today() + '"></div>' +
+    '<div><label for="nt">시각</label><input type="time" id="nt" value="08:00"></div>' +
+    '<div><label for="ny">종류</label><select id="ny"><option>출근</option><option value="연장시작">연장 시작</option><option>퇴근</option></select></div>' +
+    '<div><label for="nr">이유</label><input id="nr" placeholder="예: 폰 고장"></div><button class="btn" id="nadd" type="button">넣기</button></div></details>' +
+    '<div id="rbody" class="tbl-wrap"></div></div>';
+  users().then(function (l) { $('nu').innerHTML = userOptions(l); }).catch(aErr);
+  $('nadd').onclick = function () {
+    var b = this; busy(b, true);
+    call('adminAddRecord', getTok(), $('nu').value, $('nd').value, $('nt').value, $('ny').value, $('nr').value)
+      .then(function () { busy(b, false); $('nr').value = ''; load(); }).catch(function (e) { busy(b, false); aErr(e); });
+  };
+  var list = [];
+  function load() {
+    $('rbody').innerHTML = '<p class="muted">불러오는 동안 기다려 주세요…</p>';
+    call('adminRecords', getTok(), $('rf').value, $('rt').value).then(function (l) { list = l; draw(); }).catch(aErr);
+  }
+  function draw() {
+    if (!list.length) { $('rbody').innerHTML = '<p class="muted">기록이 없습니다.</p>'; return; }
+    $('rbody').innerHTML = '<table><thead><tr><th>날짜</th><th>시각</th><th>이름</th><th>파트</th><th>종류</th><th>장소</th><th>메모 · 수정이력</th><th></th></tr></thead><tbody>' +
+      list.map(function (r, i) {
+        return '<tr id="rr' + i + '"><td>' + esc(r.date) + '</td><td>' + esc(r.time.slice(0, 5)) + '</td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.part) + '</td>' +
+          '<td>' + esc(TYPE_LABEL[r.type] || r.type) + '</td><td>' + esc(r.place) + '</td>' +
+          '<td style="max-width:320px;font-size:13px">' + esc(r.memo) + (r.history ? '<br><span style="color:#9A3412">' + esc(r.history) + '</span>' : '') + '</td>' +
+          '<td><button class="btn g" type="button" data-edit="' + i + '">고치기</button></td></tr>';
+      }).join('') + '</tbody></table>';
+    Array.prototype.forEach.call($('rbody').querySelectorAll('[data-edit]'), function (b) {
+      b.onclick = function () { edit(+b.getAttribute('data-edit')); };
+    });
+  }
+  function edit(i) {
+    var r = list[i];
+    var tr = $('rr' + i);
+    var opt = ['출근', '연장시작', '퇴근'].map(function (t) { return '<option value="' + t + '"' + (t === r.type ? ' selected' : '') + '>' + TYPE_LABEL[t] + '</option>'; }).join('');
+    tr.innerHTML = '<td>' + esc(r.date) + '</td><td><input type="time" id="et" value="' + esc(r.time.slice(0, 5)) + '" aria-label="시각"></td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.part) + '</td>' +
+      '<td><select id="ey" aria-label="종류">' + opt + '</select></td><td colspan="2"><input id="er" placeholder="고친 이유 (꼭 적기)" aria-label="고친 이유" style="max-width:none;width:100%"></td>' +
+      '<td style="white-space:nowrap"><button class="btn" id="esave" type="button">저장</button> <button class="btn g" id="ecan" type="button">취소</button></td>';
+    $('ecan').onclick = draw;
+    $('esave').onclick = function () {
+      var b = this; busy(b, true);
+      call('adminEditRecord', getTok(), r.id, $('et').value, $('ey').value, $('er').value).then(load).catch(function (e) { busy(b, false); aErr(e); });
+    };
+  }
+  $('rload').onclick = load;
+  load();
+}
+
+function aOT() {
+  var hoursOpt = [1, 1.5, 2, 2.5, 3, 4].map(function (h) { return '<option value="' + h + '"' + (h === 2 ? ' selected' : '') + '>' + h + '시간</option>'; }).join('');
+  $('ac').innerHTML = '<div class="panel"><div class="bar2"><div><label for="od">날짜</label><input type="date" id="od" value="' + today() + '"></div>' +
+    '<div><label for="os">시작 시각</label><input type="time" id="os" value="17:30"></div><div><label for="oh">연장 시간</label><select id="oh">' + hoursOpt + '</select></div>' +
+    '<button class="btn" id="osave" type="button">고른 사람 지정하기</button></div><p class="err" id="aerr" role="alert"></p>' +
+    '<div id="opick" class="pick"></div><h3 style="margin:8px 0 0">이 날 지정된 사람</h3><div id="olist" class="tbl-wrap"></div></div>';
+  users().then(function (l) {
+    $('opick').innerHTML = l.filter(function (u) { return u.status === '승인' || u.status === '임시PIN'; }).map(function (u) {
+      return '<label><input type="checkbox" value="' + esc(u.id) + '">' + esc(u.name) + ' <span class="muted">' + esc(u.part) + '</span></label>';
+    }).join('');
+  }).catch(aErr);
+  function load() {
+    call('adminOTs', getTok(), $('od').value).then(function (l) {
+      $('olist').innerHTML = l.length ? '<table><thead><tr><th>이름</th><th>시간</th><th>시작</th><th>직원 답</th><th>지정</th><th></th></tr></thead><tbody>' +
+        l.map(function (o) {
+          return '<tr><td><b>' + esc(o.name) + '</b></td><td>' + esc(o.hours) + '시간</td><td>' + esc(o.start) + '</td><td>' + esc(o.answer || '답 대기') + '</td><td>' + esc(o.by) + '</td>' +
+            '<td><button class="btn r" type="button" data-del="' + esc(o.id) + '">지우기</button></td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="muted">지정된 사람이 없습니다.</p>';
+      Array.prototype.forEach.call($('olist').querySelectorAll('[data-del]'), function (b) {
+        b.onclick = function () { busy(b, true); call('adminDeleteOT', getTok(), b.getAttribute('data-del')).then(load).catch(aErr); };
+      });
+    }).catch(aErr);
+  }
+  $('od').onchange = load;
+  $('osave').onclick = function () {
+    var ids = Array.prototype.map.call($('opick').querySelectorAll('input:checked'), function (c) { return c.value; });
+    var b = this; busy(b, true);
+    call('adminAssignOT', getTok(), ids, $('od').value, $('oh').value, $('os').value).then(function () {
+      busy(b, false);
+      Array.prototype.forEach.call($('opick').querySelectorAll('input:checked'), function (c) { c.checked = false; });
+      load();
+    }).catch(function (e) { busy(b, false); aErr(e); });
+  };
+  load();
+}
+
+function aOff() {
+  var now = new Date();
+  var first = ymd(new Date(now.getFullYear(), now.getMonth(), 1)), last = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  var kinds = CFG.offKinds.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+  $('ac').innerHTML = '<div class="panel"><div class="bar2"><div><label for="fu">직원</label><select id="fu"></select></div>' +
+    '<div><label for="fd">날짜</label><input type="date" id="fd" value="' + today() + '"></div><div><label for="fk">종류</label><select id="fk">' + kinds + '</select></div>' +
+    '<button class="btn" id="fadd" type="button">휴무 넣기</button></div>' +
+    '<p class="muted" style="margin:0">직원 폰에는 같은 파트 사람에게 "휴무" 또는 "반차"로만 보입니다. 종류(연차 · 병가)는 관리자만 봅니다.</p>' +
+    '<p class="err" id="aerr" role="alert"></p>' +
+    '<div class="bar2"><div><label for="ff">부터</label><input type="date" id="ff" value="' + first + '"></div><div><label for="ft">까지</label><input type="date" id="ft" value="' + last + '"></div>' +
+    '<button class="btn g" id="fload" type="button">보기</button></div><div id="flist" class="tbl-wrap"></div></div>';
+  users().then(function (l) { $('fu').innerHTML = userOptions(l); }).catch(aErr);
+  function load() {
+    call('adminOffs', getTok(), $('ff').value, $('ft').value).then(function (l) {
+      $('flist').innerHTML = l.length ? '<table><thead><tr><th>날짜</th><th>이름</th><th>파트</th><th>종류</th><th>입력</th><th></th></tr></thead><tbody>' +
+        l.map(function (o) {
+          return '<tr><td>' + esc(o.date) + ' (' + wdOf(o.date) + ')</td><td><b>' + esc(o.name) + '</b></td><td>' + esc(o.part) + '</td><td>' + esc(o.kind) + '</td><td>' + esc(o.by) + '</td>' +
+            '<td><button class="btn r" type="button" data-del="' + esc(o.id) + '">지우기</button></td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="muted">휴무가 없습니다.</p>';
+      Array.prototype.forEach.call($('flist').querySelectorAll('[data-del]'), function (b) {
+        b.onclick = function () { busy(b, true); call('adminDeleteOff', getTok(), b.getAttribute('data-del')).then(load).catch(aErr); };
+      });
+    }).catch(aErr);
+  }
+  $('fadd').onclick = function () {
+    var b = this; busy(b, true);
+    call('adminAddOff', getTok(), $('fu').value, $('fd').value, $('fk').value).then(function () { busy(b, false); load(); })
+      .catch(function (e) { busy(b, false); aErr(e); });
+  };
+  $('fload').onclick = load;
+  load();
+}
+
+function aUsers() {
+  $('ac').innerHTML = '<div class="panel" style="margin-bottom:14px"><b style="font-size:18px">직원 추가</b><div class="bar2">' +
+    '<div><label for="cn">이름</label><input id="cn" style="width:130px"></div>' +
+    '<div><label for="cp">파트</label><select id="cp">' + CFG.parts.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="cj">입사일</label><input type="date" id="cj"></div>' +
+    '<div><label for="ce">영문 이름</label><input id="ce" placeholder="예: jeonjiseok" autocapitalize="off" spellcheck="false" style="width:150px"></div>' +
+    '<div><label for="ci">아이디</label><input id="ci" placeholder="예: jeonjiseok261214" autocapitalize="off" spellcheck="false" style="width:190px"></div>' +
+    '<div><label for="ct">임시 비밀번호</label><input id="ct" placeholder="예: 1234" style="width:110px"></div>' +
+    '<button class="btn" id="cadd" type="button">추가</button></div>' +
+    '<p class="muted" style="margin:0">아이디 = 영문 이름 + 입사일 6자리(년 2자리·월·일). 영문 이름과 입사일을 넣으면 아이디가 자동으로 채워집니다. 같은 아이디가 있으면 뒤에 숫자를 붙이세요. 직원은 처음 로그인할 때 임시 비밀번호를 자기 비밀번호로 바꿉니다.</p></div>' +
+    '<div class="panel"><b style="font-size:18px">직원 목록</b><div class="bar2" id="ufilter"></div>' +
+    '<div class="bar2"><div><label for="upart">파트</label><select id="upart"><option value="">전체 파트</option>' + CFG.parts.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label for="uq">이름·아이디 찾기</label><input id="uq" placeholder="예: jeon" style="width:180px"></div></div>' +
+    '<p class="err" id="aerr" role="alert"></p><div id="ulist"><p class="muted">불러오는 동안 기다려 주세요…</p></div></div>';
+  ADM.users = null;
+  function autoId() {
+    var n = ($('ce').value || $('cn').value).replace(/\s+/g, '').toLowerCase(), d = $('cj').value;
+    if (n && d) $('ci').value = n + d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10);
+  }
+  $('cn').oninput = autoId;
+  $('ce').oninput = autoId;
+  $('cj').onchange = autoId;
+  $('cadd').onclick = function () {
+    var b = this;
+    busy(b, true);
+    call('adminCreateUser', getTok(), $('ci').value, $('cn').value, $('cp').value, $('ct').value)
+      .then(function () { aUsers(); })
+      .catch(function (e) { busy(b, false); $('aerr').className = 'err'; aErr(e); });
+  };
+  ADM.uf = ADM.uf || { role: 'all', part: '', q: '' };
+  var FILTERS = [['all', '전체'], ['관리자', '관리자'], ['직원', '직원'], ['임시PIN', '임시 비밀번호'], ['승인대기', '승인 대기'], ['중지', '중지']];
+  var all = [];
+  function sel(id, val, opts) {
+    return '<select id="' + id + '" style="width:auto;min-height:44px">' + opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === val ? ' selected' : '') + '>' + esc(o === '임시PIN' ? '임시 비밀번호' : o) + '</option>'; }).join('') + '</select>';
+  }
+  function match(u, key) {
+    if (key === 'all') return true;
+    if (key === '관리자' || key === '직원') return u.role === key;
+    return u.status === key;
+  }
+  function draw() {
+    var f = ADM.uf;
+    $('ufilter').innerHTML = FILTERS.map(function (x) {
+      var n = all.filter(function (u) { return match(u, x[0]); }).length;
+      return '<button type="button" class="btn' + (f.role === x[0] ? '' : ' g') + '" data-uf="' + x[0] + '" aria-pressed="' + (f.role === x[0]) + '">' + x[1] + ' ' + n + '명</button>';
+    }).join('');
+    Array.prototype.forEach.call($('ufilter').querySelectorAll('[data-uf]'), function (b) {
+      b.onclick = function () { ADM.uf.role = b.getAttribute('data-uf'); draw(); };
+    });
+    var q = f.q.trim().toLowerCase();
+    var list = all.filter(function (u) {
+      return match(u, f.role) && (!f.part || u.part === f.part) &&
+        (!q || u.name.toLowerCase().indexOf(q) >= 0 || u.id.toLowerCase().indexOf(q) >= 0);
+    });
+    if (!list.length) { $('ulist').innerHTML = '<p class="muted">해당하는 직원이 없습니다.</p>'; return; }
+    $('ulist').innerHTML = list.map(function (u) {
+      var i = all.indexOf(u), pend = u.status === '승인대기';
+      return '<div style="border-top:1px solid #E5E7EB;padding:12px 8px;display:flex;flex-direction:column;gap:8px' + (pend ? ';background:#FFFBEB' : '') + '">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline"><b style="font-size:18px">' + esc(u.name) + '</b><span>' + esc(u.id) + '</span>' +
+        '<span class="chip" style="background:#E5E7EB;color:#374151">' + esc(u.role) + ' · ' + esc(u.status === '임시PIN' ? '임시 비밀번호' : u.status) + '</span>' +
+        (u.locked ? '<span class="chip" style="background:#FEE2E2;color:#991B1B">비밀번호 5번 틀려 잠김</span>' : '') +
+        '<span class="muted">' + esc(u.joined) + '</span></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
+        sel('up' + i, u.part, CFG.parts) + sel('ur' + i, u.role, ['직원', '관리자']) + sel('us' + i, u.status, ['승인', '임시PIN', '승인대기', '중지']) +
+        (pend ? '<button class="btn" type="button" data-ok="' + i + '">승인</button><button class="btn r" type="button" data-no="' + i + '">거절</button>' : '') +
+        '<button class="btn g" type="button" data-save="' + i + '">저장</button>' +
+        '<button class="btn r" type="button" data-udel="' + i + '">삭제</button></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><input id="un' + i + '" placeholder="새 임시 비밀번호" style="width:180px;min-height:44px" aria-label="새 임시 비밀번호">' +
+        '<button class="btn g" type="button" data-pin="' + i + '">비밀번호 초기화</button></div></div>';
+    }).join('');
+    bind();
+  }
+  function save(i, status) {
+    var u = all[i];
+    return call('adminUpdateUser', getTok(), u.id, status || $('us' + i).value, $('ur' + i).value, $('up' + i).value).then(aUsers).catch(aErr);
+  }
+  function bind() {
+    var L = $('ulist');
+    function each(attr, fn) {
+      Array.prototype.forEach.call(L.querySelectorAll('[' + attr + ']'), function (b) { b.onclick = function () { fn(b, +b.getAttribute(attr)); }; });
+    }
+    each('data-ok', function (b, i) { busy(b, true); save(i, '승인'); });
+    each('data-no', function (b, i) { busy(b, true); save(i, '중지'); });
+    each('data-save', function (b, i) { busy(b, true); save(i); });
+    each('data-udel', function (b, i) {
+      var u = all[i];
+      if (b.getAttribute('data-arm') !== '1') {
+        b.setAttribute('data-arm', '1');
+        b.style.background = '#B91C1C';
+        b.style.color = '#FFFFFF';
+        b.textContent = '한 번 더 누르면 삭제';
+        $('aerr').className = 'err';
+        $('aerr').textContent = u.name + ' (' + u.id + ') 계정을 지우려면 빨간 버튼을 한 번 더 누르세요. 지난 출퇴근 기록은 남고, 계정은 되돌릴 수 없습니다.';
+        setTimeout(function () {
+          if (b.isConnected && b.getAttribute('data-arm') === '1') {
+            b.removeAttribute('data-arm'); b.style.background = ''; b.style.color = ''; b.textContent = '삭제';
+            if ($('aerr')) $('aerr').textContent = '';
+          }
+        }, 6000);
+        return;
+      }
+      b.removeAttribute('data-arm');
+      busy(b, true);
+      call('adminDeleteUser', getTok(), u.id).then(aUsers).catch(function (e) { busy(b, false); aErr(e); });
+    });
+    each('data-pin', function (b, i) {
+      busy(b, true);
+      call('adminResetPin', getTok(), all[i].id, $('un' + i).value).then(function () {
+        busy(b, false);
+        $('un' + i).value = '';
+        $('aerr').className = 'ok';
+        $('aerr').textContent = all[i].name + ' 비밀번호 초기화 완료 (다음 로그인 때 새 비밀번호를 정합니다)';
+      }).catch(function (e) { busy(b, false); $('aerr').className = 'err'; aErr(e); });
+    });
+  }
+  $('upart').value = ADM.uf.part;
+  $('uq').value = ADM.uf.q;
+  $('upart').onchange = function () { ADM.uf.part = this.value; draw(); };
+  $('uq').oninput = function () { ADM.uf.q = this.value; draw(); };
+  users().then(function (l) {
+    all = l.slice().sort(function (a, b) { return (a.status === '승인대기' ? 0 : 1) - (b.status === '승인대기' ? 0 : 1); });
+    draw();
+  }).catch(aErr);
+}
+
+function aLinks() {
+  $('ac').innerHTML = '<div class="panel"><p class="err" id="aerr" role="alert"></p><div id="lbody"><p class="muted">불러오는 동안 기다려 주세요…</p></div></div>';
+  call('adminLinks', getTok()).then(function (l) {
+    var items = [['진접 공장 태블릿', l.factory], ['진접 창고 태블릿', l.warehouse], ['신당 매장 태블릿', l.sindang], ['직원 폰 주소', l.app], ['관리자 화면', l.admin]];
+    $('lbody').innerHTML = items.map(function (it, i) {
+      return '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"><label for="lk' + i + '">' + esc(it[0]) + '</label>' +
+        '<div style="display:flex;gap:8px"><input id="lk' + i + '" readonly value="' + esc(it[1]) + '"><button class="btn" type="button" data-copy="' + i + '">복사</button></div></div>';
+    }).join('') + '<p class="muted">태블릿 주소에는 비밀 열쇠가 들어 있습니다. 태블릿에만 넣고 직원에게 보내지 마세요.</p>';
+    Array.prototype.forEach.call($('lbody').querySelectorAll('[data-copy]'), function (b) {
+      b.onclick = function () {
+        var inp = $('lk' + b.getAttribute('data-copy'));
+        inp.select();
+        try { document.execCommand('copy'); b.textContent = '복사 완료'; } catch (e) { b.textContent = '길게 눌러 복사'; }
+      };
+    });
+  }).catch(aErr);
+}
+
+
+/* ---------- 앱 안 카메라로 QR 읽기 ---------- */
+var SCAN = null;
+function openScanner() {
+  closeScanner();
+  var ov = document.createElement('div');
+  ov.id = 'scanov';
+  ov.innerHTML = '<div class="scanbox"><video id="sv" playsinline muted autoplay></video><div class="frame"></div></div>' +
+    '<p id="smsg" class="smsg">태블릿 QR을 네모 안에 비추세요<br><small>Point at the tablet QR</small></p>' +
+    '<button class="big" id="sclose" type="button" style="max-width:420px">닫기 Close</button>';
+  document.body.appendChild(ov);
+  $('sclose').onclick = closeScanner;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('smsg').innerHTML = '이 브라우저는 카메라를 쓸 수 없습니다.<br><small>폰 기본 카메라로 태블릿 QR을 찍어 주세요.</small>';
+    return;
+  }
+  SCAN = { stream: null, canvas: document.createElement('canvas'), detector: null, busy: false };
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+    if (!SCAN) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    SCAN.stream = stream;
+    var v = $('sv');
+    v.srcObject = stream;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    if ('BarcodeDetector' in window) {
+      try { SCAN.detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { SCAN.detector = null; }
+    }
+    requestAnimationFrame(scanLoop);
+  }).catch(function (e) {
+    if (!$('smsg')) return;
+    $('smsg').innerHTML = '카메라를 켤 수 없습니다. 주소창 옆 자물쇠를 눌러 카메라를 "허용"으로 바꿔 주세요.<br><small>' + esc((e && e.name) || '') + '</small>';
+  });
+}
+function closeScanner() {
+  if (SCAN && SCAN.stream) SCAN.stream.getTracks().forEach(function (t) { t.stop(); });
+  SCAN = null;
+  var ov = $('scanov');
+  if (ov) ov.parentNode.removeChild(ov);
+}
+function nextScan(ms) { setTimeout(function () { if (SCAN) requestAnimationFrame(scanLoop); }, ms || 120); }
+function scanLoop() {
+  if (!SCAN) return;
+  var v = $('sv');
+  if (!v || v.readyState < 2 || !v.videoWidth || SCAN.busy) { nextScan(150); return; }
+  if (SCAN.detector) {
+    SCAN.busy = true;
+    SCAN.detector.detect(v).then(function (codes) {
+      if (!SCAN) return;
+      SCAN.busy = false;
+      if (codes && codes.length && codes[0].rawValue) gotQR(codes[0].rawValue); else nextScan();
+    }).catch(function () { if (!SCAN) return; SCAN.busy = false; SCAN.detector = null; nextScan(); });
+    return;
+  }
+  if (typeof jsQR === 'undefined') { nextScan(300); return; }
+  var w = v.videoWidth, h = v.videoHeight, s = Math.min(1, 640 / Math.max(w, h));
+  var c = SCAN.canvas;
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  var ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(v, 0, 0, c.width, c.height);
+  var img = ctx.getImageData(0, 0, c.width, c.height);
+  var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+  if (code && code.data) gotQR(code.data); else nextScan();
+}
+function gotQR(text) {
+  if (!SCAN) return;
+  var t = '';
+  try { t = new URL(text).searchParams.get('t') || ''; } catch (e) { t = ''; }
+  if (!t) {
+    $('smsg').innerHTML = '출퇴근 QR이 아닙니다. 태블릿 QR을 비춰 주세요.<br><small>Not an attendance QR</small>';
+    nextScan(900);
+    return;
+  }
+  try { if (navigator.vibrate) navigator.vibrate(80); } catch (e) {}
+  closeScanner();
+  CFG.t = t;
+  try { history.replaceState(null, '', CFG.url + '?t=' + encodeURIComponent(t)); } catch (e) {}
+  scan();
+}
+
+/* ---------- 시작 ---------- */
+if (CFG.page === 'admin') admin();
+else if (CFG.page === 'kiosk') kiosk();
+else if (CFG.t) scan();
+else app();
+</script>
+</body>
+</html>
